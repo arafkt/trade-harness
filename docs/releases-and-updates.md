@@ -2,7 +2,11 @@
 
 Stable releases use a signed manifest covering the exact artifact sizes and SHA256 hashes. GitHub Actions obtains a short-lived Sigstore certificate using its GitHub OIDC identity, signs the manifest, and records it in Sigstore's transparency log. No long-lived project signing key is needed.
 
-The updater trusts only `ar4ft/trade-harness`, the manually dispatched `.github/workflows/release.yml` workflow, and the exact `refs/tags/vVERSION` identity issued by `https://token.actions.githubusercontent.com`. Trust is embedded in the installed bootstrap, not taken from downloaded metadata. Certificate claims must also identify the `workflow_dispatch` event, repository, and tag; the GitHub verifier always requires GitHub’s OIDC issuer. Tag, version, repository, URLs, size limits, signature, certificate identity, and transparency proof are checked before installation. A checksum alone is not treated as a signature.
+The updater trusts only `arafkt/trade-harness`, the manually dispatched `.github/workflows/release.yml` workflow, and the exact `refs/tags/vVERSION` identity issued by `https://token.actions.githubusercontent.com`. Trust is embedded in the installed bootstrap, not taken from downloaded metadata. Certificate claims must also identify the `workflow_dispatch` event, repository, and tag; the GitHub verifier always requires GitHub’s OIDC issuer. Tag, version, repository, URLs, size limits, signature, certificate identity, and transparency proof are checked before installation. A checksum alone is not treated as a signature.
+
+### GitHub account migration
+
+Bootstraps installed before the rename pin the retired account name. Do not allow them to auto-update from that namespace, and do not weaken certificate or repository checks to accept both names. Temporarily run the managed launcher with `--no-update` or `TRADING_AUTO_UPDATE=0`. When a new, higher-version stable release is manually signed from the canonical repository, independently verify the manifest against the new exact Sigstore identity and verify the artifact digest and size before installing the verified wheel into a fresh virtual environment (or using an independently verified notarized package). Select a fresh managed update home using `TRADING_UPDATE_HOME` and retain the previous update state, application data and backups; do not overwrite existing state. The legacy macOS package identifier remains unchanged for receipt compatibility.
 
 ## User commands
 
@@ -65,8 +69,8 @@ Manual verification after downloading the manifest and Sigstore bundle:
 ```bash
 python -m sigstore verify github \
   --bundle release-manifest.sigstore.json \
-  --cert-identity 'https://github.com/ar4ft/trade-harness/.github/workflows/release.yml@refs/tags/v0.4.0' \
-  --trigger workflow_dispatch --repository ar4ft/trade-harness \
+  --cert-identity 'https://github.com/arafkt/trade-harness/.github/workflows/release.yml@refs/tags/v0.4.0' \
+  --trigger workflow_dispatch --repository arafkt/trade-harness \
   --ref refs/tags/v0.4.0 release-manifest.json
 ```
 
