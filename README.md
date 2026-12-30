@@ -32,7 +32,7 @@ The [research workflow](docs/research-workflow.md) adds contextual reviewer trai
 Python 3.11+:
 
 ```bash
-git clone https://github.com/ar4ft/trade-harness.git
+git clone https://github.com/arafkt/trade-harness.git
 cd trade-harness
 python -m venv .venv
 source .venv/bin/activate

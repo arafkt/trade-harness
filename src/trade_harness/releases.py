@@ -9,7 +9,7 @@ from pydantic import Field, model_validator
 
 from .schemas import StrictModel
 
-REPOSITORY = "ar4ft/trade-harness"
+REPOSITORY = "arafkt/trade-harness"
 WORKFLOW = ".github/workflows/release.yml"
 ISSUER = "https://token.actions.githubusercontent.com"
 VERSION_PATTERN = r"^[0-9]+\.[0-9]+\.[0-9]+$"

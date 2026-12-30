@@ -24,7 +24,7 @@ def manifest(version="0.5.0", wheel=b"verified wheel"):
     name = f"trade_harness-{version}-py3-none-any.whl"
     return {
         "schema_version": 1,
-        "repository": "ar4ft/trade-harness",
+        "repository": "arafkt/trade-harness",
         "channel": "stable",
         "version": version,
         "tag": "v" + version,
@@ -104,6 +104,7 @@ def test_check_verifies_manifest_without_installing(tmp_path, feed):
     result = runtime(tmp_path, feed).update()
     assert result["status"] == "available"
     assert result["identity"] == release_identity("0.5.0")
+    assert feed.calls[0] == "https://api.github.com/repos/arafkt/trade-harness/releases/latest"
     assert not feed.installs
     assert not (tmp_path / "state.json").exists()
 
@@ -200,6 +201,7 @@ def test_future_manifest_rejected(tmp_path, feed):
     "field,value",
     [
         ("repository", "attacker/repo"),
+        ("repository", "ar4ft/trade-harness"),
         ("tag", "v0.6.0"),
         ("version", "0.5.0rc1"),
     ],
@@ -215,8 +217,12 @@ def test_manifest_contract_rejects_untrusted_metadata(field, value):
     "name,url",
     [
         ("../package.whl", "https://github.com/attacker/file.whl"),
-        ("trade_harness-0.5.0-py3-none-any.whl", "http://github.com/ar4ft/trade-harness/file.whl"),
+        ("trade_harness-0.5.0-py3-none-any.whl", "http://github.com/arafkt/trade-harness/file.whl"),
         ("trade_harness-0.5.0-py3-none-any.whl", "https://evil.test/package.whl"),
+        (
+            "trade_harness-0.5.0-py3-none-any.whl",
+            "https://github.com/ar4ft/trade-harness/releases/download/v0.5.0/trade_harness-0.5.0-py3-none-any.whl",
+        ),
     ],
 )
 def test_artifact_path_and_url_cannot_escape_release(name, url):
@@ -238,11 +244,11 @@ def test_identity_and_issuer_are_pinned(monkeypatch, tmp_path):
         updater.verify_bundle(tmp_path / "manifest", tmp_path / "bundle", "0.5.0")
     command = commands[0]
     assert command[command.index("--cert-identity") + 1] == (
-        "https://github.com/ar4ft/trade-harness/.github/workflows/release.yml@refs/tags/v0.5.0"
+        "https://github.com/arafkt/trade-harness/.github/workflows/release.yml@refs/tags/v0.5.0"
     )
     assert command[3:5] == ["verify", "github"]
     assert command[command.index("--trigger") + 1] == "workflow_dispatch"
-    assert command[command.index("--repository") + 1] == "ar4ft/trade-harness"
+    assert command[command.index("--repository") + 1] == "arafkt/trade-harness"
     assert command[command.index("--ref") + 1] == "refs/tags/v0.5.0"
 
 
